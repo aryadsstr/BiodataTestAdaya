@@ -1,0 +1,115 @@
+﻿@{
+    ViewData["Title"] = "Generate People Data";
+}
+
+<div class="container mt-5">
+    <h3 class="mb-4 text-center">People Data Generator</h3>
+
+    <div class="mb-3 text-end">
+        <button id="btnGenerate" class="btn btn-primary">Generate</button>
+        <button id="btnReset" class="btn btn-warning">Reset</button>
+        <button id="btnSubmit" class="btn btn-success" disabled>Submit</button>
+    </div>
+
+    <table id="peopleTable" class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Id</th>
+                <th>Name</th>
+                <th>Gender</th>
+                <th>Hobby</th>
+                <th>Age</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<script>
+    const hobbies = ["Sepak Bola", "Badminton", "Tennis", "Renang", "Bersepeda", "Tidur"];
+    const genders = ["Pria", "Wanita"];
+    let peopleData = [];
+
+    function randomString(length = 8) {
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        let result = "";
+        for (let i = 0; i < length; i++) {
+            result += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return result;
+    }
+
+    function generateData() {
+        peopleData = [];
+        for (let i = 1; i <= 1000; i++) {
+            const genderId = Math.floor(Math.random() * 2) + 1;
+            const hobby = hobbies[Math.floor(Math.random() * hobbies.length)];
+            const name = randomString(8);
+            const age = Math.floor(Math.random() * (40 - 18 + 1)) + 18;
+
+            peopleData.push({
+                id: i,
+                name: name,
+                genderId: genderId,
+                genderName: genders[genderId - 1],
+                hobbyName: hobby,
+                age: age
+            });
+        }
+        renderTable();
+        $("#btnSubmit").prop("disabled", false);
+    }
+
+    function renderTable() {
+        const tbody = $("#peopleTable tbody");
+        tbody.empty();
+
+        peopleData.forEach(p => {
+            tbody.append(`
+                <tr>
+                    <td>${p.id}</td>
+                    <td>${p.name}</td>
+                    <td>${p.genderName}</td>
+                    <td>${p.hobbyName}</td>
+                    <td>${p.age}</td>
+                </tr>
+            `);
+        });
+    }
+
+    $(document).ready(function() {
+        $("#btnGenerate").click(function() {
+            generateData();
+        });
+
+        $("#btnReset").click(function() {
+            peopleData = [];
+            $("#peopleTable tbody").empty();
+            $("#btnSubmit").prop("disabled", true);
+        });
+
+        $("#btnSubmit").click(function() {
+            const requestData = {
+                name: "Arya Disastra",
+                age: 23,
+                email: "aryadisastra63@gmail.com",
+                payload: peopleData
+            };
+
+            $.ajax({
+                url: '/People/SubmitData',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(requestData),
+                success: function (res) {
+                    alert(res.message);
+                },
+                error: function (xhr) {
+                    alert(xhr.responseText);
+                }
+            });
+        });
+
+
+    });
+</script>
